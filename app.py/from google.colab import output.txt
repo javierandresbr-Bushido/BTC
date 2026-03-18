@@ -1,11 +1,48 @@
-from google.colab import output
-import time
+import streamlit as st
 
-# 1. Lanzamos Streamlit apagando explícitamente los bloqueos de red (CORS y XSRF)
-get_ipython().system_raw('streamlit run app.py --server.port 8501 --server.enableCORS=false --server.enableXsrfProtection=false --server.headless=true &')
+st.set_page_config(page_title="Proyección de Ingresos 2032", layout="wide")
+st.title("🎯 Simulador de Escenarios: Proyección de Ingreso Pasivo 2032")
 
-# 2. Le damos 3 segundos a la infraestructura para levantar el servidor
-time.sleep(3)
+st.markdown("### 1. Contexto del Mercado (Variables Macro)")
+col1, col2, col3 = st.columns(3)
+with col1:
+    precio_2032 = st.number_input("Precio Proyectado BTC 2032 (USD)", value=750000, step=25000)
+with col2:
+    precio_compra = st.number_input("Precio Promedio de Compra (USD)", value=95000, step=5000)
+with col3:
+    swr = st.number_input("Tasa Segura de Retiro (SWR %)", value=4.0, step=0.5) / 100
 
-# 3. Forzamos la apertura del puerto
-output.serve_kernel_port_as_window(8501)
+st.divider()
+st.markdown("### 2. Simulación de Escenarios")
+panel_a, panel_b = st.columns(2)
+
+# --- ESCENARIO A: Si defines tu meta en BTC ---
+with panel_a:
+    st.success("🟢 ESCENARIO A: Tú defines cuántos BTC lograrás acumular.")
+    # Input
+    meta_btc_usuario = st.number_input("BTC Acumulados al 2032", value=4.50, step=0.25)
+    
+    # Cálculo
+    capital_proyectado_a = meta_btc_usuario * precio_2032
+    ingreso_mensual_a = (capital_proyectado_a * swr) / 12
+    
+    # Output
+    st.metric("Capital Total Proyectado (USD)", f"${capital_proyectado_a:,.0f}")
+    st.metric("TU INGRESO MENSUAL PROYECTADO", f"${ingreso_mensual_a:,.2f} USD")
+
+# --- ESCENARIO B: Si defines tu Aporte en USD ---
+with panel_b:
+    st.info("🔵 ESCENARIO B: Tú defines cuánto Dólar puedes aportar al mes.")
+    # Input
+    aporte_mensual_usd = st.number_input("Aporte Mensual Actual (USD)", value=5000, step=500)
+    anos_acumulacion = st.number_input("Años ahorrando", value=6, min_value=1)
+    
+    # Cálculo
+    btc_comprado_mensual = aporte_mensual_usd / precio_compra
+    btc_total_b = btc_comprado_mensual * (anos_acumulacion * 12)
+    capital_proyectado_b = btc_total_b * precio_2032
+    ingreso_mensual_b = (capital_proyectado_b * swr) / 12
+    
+    # Output
+    st.metric("Total BTC que Acumularás", f"₿ {btc_total_b:.4f}")
+    st.metric("TU INGRESO MENSUAL PROYECTADO", f"${ingreso_mensual_b:,.2f} USD")
