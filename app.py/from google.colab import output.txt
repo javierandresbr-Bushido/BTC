@@ -1,0 +1,11 @@
+from google.colab import output
+import time
+
+# 1. Lanzamos Streamlit apagando explícitamente los bloqueos de red (CORS y XSRF)
+get_ipython().system_raw('streamlit run app.py --server.port 8501 --server.enableCORS=false --server.enableXsrfProtection=false --server.headless=true &')
+
+# 2. Le damos 3 segundos a la infraestructura para levantar el servidor
+time.sleep(3)
+
+# 3. Forzamos la apertura del puerto
+output.serve_kernel_port_as_window(8501)
